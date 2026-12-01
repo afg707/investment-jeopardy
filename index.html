@@ -1,0 +1,408 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Investment Jeopardy · Grade 9</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Inter:wght@400;600;800&family=Cairo:wght@600;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: loud, fast game show on a classroom projector
+   IDEA: a TV quiz board crossed with a stock-ticker wall
+   PICTURE: the 5x5 board itself, big gold values on deep green tiles, a live ticker above
+   COLOUR and TYPE: deep money green, white, sharp gold accent; Archivo Black + Inter (+ Cairo for Arabic)
+   LAYOUT: logo strip + title row, board fills the screen, scoreboard band below */
+:root{
+--bg:#05130d;--ink:#eef5f0;--board:#0b3d2e;--tile:#0f5139;--tileHi:#17714f;--gold:#ffd23f;
+--card:#0c2219;--line:#21402f;--red:#ff5a5f;--ok:#22c27a;--mute:#9fb7aa}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:radial-gradient(120% 80% at 50% -10%,#0f4a35 0%,var(--bg) 60%);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
+[lang=ar],.ar{font-family:Cairo,Inter,sans-serif}
+button,input,select{font:inherit}
+button{cursor:pointer;border:0;border-radius:10px;min-height:44px;padding:0 16px;font-weight:700}
+button:disabled{opacity:.45;cursor:default}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.ghost{background:#ffffff12;color:var(--ink);border:1px solid #ffffff26}
+.gold{background:var(--gold);color:#1a1400}
+.big{min-height:56px;font-size:20px;padding:0 28px;border-radius:14px}
+
+/* logos */
+.logos{display:flex;flex-wrap:wrap;gap:clamp(10px,2vw,26px);align-items:center}
+.logos img{height:clamp(34px,4.5vh,52px);width:auto;max-width:150px;object-fit:contain;background:#fff;border-radius:10px;padding:5px 8px}
+.logos.lg img{height:clamp(72px,12vh,120px);max-width:300px;padding:8px 12px}
+
+/* top bar */
+.top{display:flex;flex-wrap:wrap;gap:12px 20px;align-items:center;justify-content:space-between;padding:14px max(3vw,14px) 8px}
+.ttl{display:flex;flex-wrap:wrap;align-items:center;gap:8px 18px}
+h1{font:400 clamp(24px,3vw,38px)/1.05 "Archivo Black",sans-serif;margin:0;letter-spacing:-.01em}
+h1 span{color:var(--gold)}
+.tag{font-weight:800;font-size:13px;background:var(--ok);color:#03140d;border-radius:99px;padding:3px 10px}
+.ctrl{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+
+/* ticker */
+.tick{overflow:hidden;border-block:1px solid #ffffff1c;background:#00000040;white-space:nowrap;font-weight:800;font-size:14px;color:var(--mute)}
+.tick div{display:inline-block;padding:7px 0;animation:roll 60s linear infinite}
+.tick b{color:var(--ok);margin:0 26px 0 6px}.tick b.dn{color:var(--red)}
+@keyframes roll{to{transform:translateX(-50%)}}
+
+/* board */
+.wrap{padding:12px max(3vw,14px)}
+.board{background:var(--board);border-radius:18px;padding:10px;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;box-shadow:0 24px 50px -22px #000,inset 0 0 0 1px #ffffff14}
+.cat{color:#fff;font:400 clamp(12px,1.5vw,19px)/1.1 "Archivo Black",sans-serif;text-align:center;padding:10px 6px;display:grid;place-items:center;gap:2px;min-height:70px;border-bottom:3px solid var(--gold)}
+.cat small{font:800 clamp(11px,1.2vw,15px)/1 Cairo,sans-serif;color:var(--gold)}
+.tile{position:relative;background:linear-gradient(180deg,var(--tileHi),var(--tile));color:var(--gold);font:400 clamp(22px,3.4vw,46px)/1 "Archivo Black",sans-serif;min-height:clamp(58px,9.5vh,104px);border-radius:12px;box-shadow:inset 0 1px 0 #ffffff2a,0 4px 0 #031a12;transition:transform .12s,filter .12s;text-shadow:0 3px 0 #0006}
+.tile:hover:not(:disabled){transform:translateY(-3px);filter:brightness(1.12)}
+.tile:disabled{background:#082a1d;color:transparent;box-shadow:inset 0 0 0 1px #ffffff0d;text-shadow:none;opacity:1}
+.tile.flip{animation:flip .45s}
+@keyframes flip{50%{transform:rotateX(90deg)}}
+
+/* scores */
+.scores{display:grid;grid-template-columns:repeat(auto-fit,minmax(165px,1fr));gap:10px;padding:4px max(3vw,14px) 20px}
+.team{background:var(--card);border:1px solid var(--line);border-top:5px solid var(--c);border-radius:14px;padding:10px 12px;display:grid;gap:4px;transition:transform .2s}
+.team.turn{box-shadow:0 0 0 3px var(--c);transform:translateY(-3px)}
+.team input{border:0;background:transparent;color:var(--ink);font-weight:800;font-size:16px;padding:2px 0;width:100%}
+.team .row1{display:flex;justify-content:space-between;align-items:center;gap:6px}
+.crown{font-size:13px;font-weight:800;color:var(--gold)}
+.pts{font:400 clamp(28px,3vw,38px)/1 "Archivo Black",sans-serif;font-variant-numeric:tabular-nums}
+.pts.neg{color:var(--red)}
+.pts.bump{animation:bump .5s}
+@keyframes bump{40%{transform:scale(1.25)}}
+.adj{display:flex;gap:6px}.adj button{flex:1;padding:0;min-height:36px;background:#ffffff0d;color:var(--ink);border:1px solid #ffffff1f;font-size:14px}
+.foot{font-size:13px;color:var(--mute);padding:0 max(3vw,14px) 22px;margin:0}
+
+/* overlay */
+.ov{position:fixed;inset:0;background:#020d08ee;display:none;align-items:center;justify-content:center;padding:16px;z-index:5;backdrop-filter:blur(4px)}
+.ov.on{display:flex}
+.box{background:linear-gradient(180deg,#0f4a35,var(--board));color:#fff;border-radius:22px;width:min(1000px,100%);max-height:100%;overflow:auto;padding:clamp(18px,3vw,38px);display:grid;gap:18px;box-shadow:0 30px 80px #000,inset 0 0 0 1px #ffffff1f;animation:zoom .25s}
+@keyframes zoom{from{transform:scale(.85);opacity:0}}
+.meta{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;font-weight:800;color:var(--gold);font-size:18px}
+.q{font:400 clamp(24px,3.5vw,44px)/1.18 "Archivo Black",sans-serif;text-wrap:balance;margin:0}
+.hint{color:var(--mute);font-weight:600;margin:-6px 0 0}
+.ans{font-size:clamp(20px,2.6vw,30px);font-weight:800;background:#ffffff14;border-left:6px solid var(--gold);padding:12px 16px;border-radius:8px;display:none}
+.ans.on{display:block;animation:zoom .25s}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.ring{--p:1;width:64px;height:64px;border-radius:50%;background:conic-gradient(var(--gold) calc(var(--p)*360deg),#ffffff1c 0);display:grid;place-items:center}
+.ring span{width:50px;height:50px;border-radius:50%;background:var(--board);display:grid;place-items:center;font:400 22px/1 "Archivo Black",sans-serif;font-variant-numeric:tabular-nums}
+.ring.low{background:conic-gradient(var(--red) calc(var(--p)*360deg),#ffffff1c 0)}
+.ring.low span{color:var(--red)}
+.award{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:8px}
+.award>div{background:#ffffff10;border-radius:12px;padding:8px;display:grid;gap:6px;border-top:4px solid var(--c)}
+.award b{font-size:15px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.award .btns{display:flex;gap:6px}.award .btns button{flex:1;padding:0}
+.yes{background:var(--ok);color:#03140d}.no{background:var(--red);color:#fff}
+.wager{width:100%;min-height:44px;border-radius:8px;border:0;padding:0 10px;font-size:16px}
+.dd{font:400 clamp(40px,8vw,92px)/1 "Archivo Black",sans-serif;color:var(--gold);text-align:center;animation:pop .6s;text-shadow:0 6px 0 #0008}
+@keyframes pop{0%{transform:scale(.3) rotate(-8deg);opacity:0}70%{transform:scale(1.1)}}
+
+/* start screen */
+.start{text-align:center;justify-items:center}
+.start h2{font:400 clamp(36px,6vw,72px)/1 "Archivo Black",sans-serif;margin:0}
+.start h2 span{color:var(--gold)}
+.start .sub{font-size:clamp(17px,2vw,22px);color:#d9e8df;margin:0}
+.names{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:8px;width:100%}
+.names input{min-height:44px;border-radius:10px;border:2px solid var(--c);background:#00000033;color:#fff;padding:0 10px;font-size:16px;font-weight:700}
+.count{display:flex;gap:6px;flex-wrap:wrap;justify-content:center}
+.count button{min-width:48px;background:#ffffff12;color:#fff}
+.count button.on{background:var(--gold);color:#1a1400}
+
+/* podium */
+.pod{display:flex;align-items:flex-end;justify-content:center;gap:clamp(8px,2vw,20px);margin-top:10px}
+.pod div{width:clamp(90px,18vw,180px);border-radius:14px 14px 4px 4px;background:var(--c);color:#03140d;text-align:center;padding:12px 8px;display:grid;align-content:start;gap:4px;font-weight:800;animation:rise .8s backwards}
+.pod div:nth-child(1){animation-delay:.4s}.pod div:nth-child(3){animation-delay:.8s}
+.pod .place{font:400 clamp(28px,4vw,48px)/1 "Archivo Black",sans-serif}
+@keyframes rise{from{transform:translateY(60px);opacity:0}}
+canvas#fx{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:9}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+@media(max-width:600px){.board{gap:4px;padding:6px}.cat{min-height:56px;padding:6px 2px}.cat small{display:none}}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="ttl">
+    <div class="logos" id="logosTop"></div>
+    <h1>Investment <span>Jeopardy</span></h1>
+    <span class="tag">Grade 9</span>
+  </div>
+  <div class="ctrl">
+    <button class="ghost" id="soundBtn" aria-pressed="true">🔊 Sound on</button>
+    <button class="gold" id="finalBtn">Final Jeopardy</button>
+    <button class="ghost" id="endBtn">End game</button>
+    <button class="ghost" id="resetBtn">New game</button>
+  </div>
+</header>
+<div class="tick" aria-hidden="true"><div id="ticker"></div></div>
+<main class="wrap"><div class="board" id="board"></div></main>
+<section class="scores" id="scores" aria-label="Scoreboard"></section>
+<p class="foot">Click a value to open a question. ✓ gives the points, ✗ takes them away and another group can steal. The glowing card shows whose turn it is. Keys: Space = show answer, T = timer, Esc = back to board.</p>
+
+<div class="ov" id="ov"><div class="box" id="box" role="dialog" aria-modal="true"></div></div>
+<canvas id="fx"></canvas>
+
+<script>
+{
+/* ====== EDIT HERE: logos (put image files in the logos folder) ====== */
+const LOGOS=[
+  {src:"logos/kingdom-schools.png",alt:"Kingdom Schools"},
+  {src:"logos/financial-knowledge-center.png",alt:"Ministry of Finance · Communication & Financial Knowledge Center"},
+  {src:"logos/sfeer-mtmm.png",alt:"Sfeer Mtmm"},
+  {src:"logos/ministry-of-finance.png",alt:"Ministry of Finance"}
+];
+/* ====== EDIT HERE: questions ====== */
+const CATS=[
+ {name:"The Basics",ar:"الأساسيات",qs:[
+  {q:"When you buy a small piece of ownership in a company, what is that piece called?",a:"A share (stock) — سهم"},
+  {q:"What do we call the money you gain or lose on an investment?",a:"Return — العائد"},
+  {q:"“Don’t put all your eggs in one basket.” Which investing idea is this?",a:"Diversification — spreading your money across different investments to lower risk"},
+  {q:"What is it called when you earn returns on your earlier returns, so your money snowballs over time?",a:"Compounding / compound interest — الفائدة المركبة"},
+  {q:"Rule of 72: at 8% per year, about how many years does it take to double your money?",h:"Hint: divide 72 by the yearly percentage.",a:"About 9 years (72 ÷ 8 = 9)"}]},
+ {name:"Saudi Market",ar:"السوق السعودي",qs:[
+  {q:"What is the name of Saudi Arabia’s stock exchange?",a:"Tadawul — the Saudi Exchange (تداول)"},
+  {q:"Which Saudi company had the biggest IPO in world history in December 2019?",a:"Saudi Aramco — أرامكو"},
+  {q:"What is the 4-letter name of the main Saudi stock index?",a:"TASI — Tadawul All Share Index (تاسي)"},
+  {q:"Which government body regulates and protects investors in the Saudi stock market?",a:"The Capital Market Authority — CMA (هيئة السوق المالية)"},
+  {q:"What is the name of Saudi Arabia’s sovereign wealth fund, a key part of Vision 2030?",a:"The Public Investment Fund — PIF (صندوق الاستثمارات العامة)"}]},
+ {name:"Risk & Reward",ar:"المخاطرة والعائد",qs:[
+  {q:"True or false: investments with higher possible returns usually carry higher risk.",a:"True"},
+  {q:"Which is riskier: a bank savings account, or putting ALL your money into one company’s stock?",a:"One company’s stock"},
+  {q:"What is the money you should save for surprises (like a broken phone) BEFORE you start investing?",a:"An emergency fund — صندوق الطوارئ"},
+  {q:"A market where prices keep falling for a long time is named after which animal?",h:"A rising market is named after a different animal: the bull.",a:"A bear — a bear market"},
+  {q:"What do we call prices rising over time, so the same 100 riyals buys less?",a:"Inflation — التضخم"}]},
+ {name:"Types of Investments",ar:"أنواع الاستثمار",qs:[
+  {q:"Which shiny yellow metal do investors often buy as a “safe” asset in hard times?",a:"Gold — الذهب"},
+  {q:"Buying land, apartments or buildings to earn rent or sell later is investing in what?",a:"Real estate — العقار"},
+  {q:"What is the Sharia-compliant alternative to a bond called?",a:"Sukuk — صكوك"},
+  {q:"What 3-letter name is a fund holding many stocks that you can buy on the exchange like a single stock?",a:"ETF — Exchange-Traded Fund (صندوق المؤشرات المتداولة)"},
+  {q:"What do we call a fund that owns rent-earning properties and trades on Tadawul? (4 letters)",a:"REIT — Real Estate Investment Trust (صناديق الريت)"}]},
+ {name:"Money Talk",ar:"لغة المال",qs:[
+  {q:"What is the part of a company’s profit that it pays out to its shareholders?",a:"A dividend — توزيعات الأرباح"},
+  {q:"Name ONE kind of business a halal (Sharia-compliant) investor would avoid.",a:"Any of: interest-based lending (riba), alcohol, gambling, pork"},
+  {q:"What 3-letter term is used when a company sells its shares to the public for the first time?",a:"IPO — Initial Public Offering (الطرح العام الأولي)"},
+  {q:"A company has 1,000 shares, each worth 50 SAR. What is the company’s total market value?",h:"This total is called the market cap.",a:"50,000 SAR (1,000 × 50) — the market capitalization"},
+  {q:"What is the strategy called where you invest the same amount every month, no matter the price?",a:"Dollar-cost averaging — regular monthly investing (الاستثمار الدوري)"}]}
+];
+const VALUES=[100,200,300,400,500];
+const FINAL={cat:"Compounding",q:"You invest 1,000 SAR at 10% per year, and you keep the returns invested. How much do you have after 2 years?",a:"1,210 SAR (1,000 → 1,100 → 1,210)"};
+const COLORS=["#ffd23f","#4cc9f0","#ff7aa2","#22c27a","#b28dff","#ff9f43","#7bdff2","#f4f1de"];
+const TICK=[["ARAMCO",1.2],["TASI",.8],["SABIC",-.6],["STC",.4],["ALRAJHI",1.5],["MAADEN",-1.1],["SNB",.3],["ACWA",2.1],["GOLD",.5],["SUKUK",.1]];
+
+let teams=[],used=new Set(),dd="",openKey=null,tick=null,turn=0,sound=true,nStart=4;
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const store={get(){try{return JSON.parse(localStorage.getItem("ij9")||"null")}catch(e){return null}},set(){try{localStorage.setItem("ij9",JSON.stringify({teams,used:[...used],dd,turn}))}catch(e){}}};
+
+/* ---- logos (hide any missing file) ---- */
+function logoHTML(){return LOGOS.map(l=>`<img src="${esc(l.src)}" alt="${esc(l.alt)}" onerror="this.remove()">`).join("")}
+$("logosTop").innerHTML=logoHTML();
+
+/* ---- ticker (decorative, sample numbers) ---- */
+const t1=TICK.map(([s,v])=>`${s}<b class="${v<0?"dn":""}">${v<0?"▼":"▲"} ${Math.abs(v).toFixed(1)}%</b>`).join("");
+$("ticker").innerHTML=t1+t1;
+
+/* ---- sound (generated, no files) ---- */
+let ac=null;
+function tone(f,d,type="sine",vol=.18,when=0){
+  if(!sound)return;try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();
+  const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime+when;
+  o.type=type;o.frequency.setValueAtTime(f,t);g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.001,t+d);
+  o.connect(g).connect(ac.destination);o.start(t);o.stop(t+d)}catch(e){}
+}
+const sfx={
+  open(){tone(520,.12,"triangle");tone(780,.18,"triangle",.15,.08)},
+  right(){[523,659,784,1047].forEach((f,i)=>tone(f,.25,"triangle",.2,i*.09))},
+  wrong(){tone(150,.45,"sawtooth",.15);tone(110,.5,"sawtooth",.12,.05)},
+  tick(){tone(900,.05,"square",.06)},
+  time(){tone(330,.8,"square",.12);tone(247,.9,"square",.1,.1)},
+  dd(){[392,523,659,784,659,784,1047].forEach((f,i)=>tone(f,.2,"square",.1,i*.11))},
+  win(){[523,523,523,659,784,659,784,1047].forEach((f,i)=>tone(f,.28,"triangle",.2,i*.15))}
+};
+
+/* ---- confetti ---- */
+const cv=$("fx"),cx=cv.getContext("2d");let parts=[],raf=null;
+function confetti(n=140,cols=COLORS){
+  if(matchMedia("(prefers-reduced-motion:reduce)").matches)return;
+  cv.width=innerWidth;cv.height=innerHeight;
+  for(let i=0;i<n;i++)parts.push({x:innerWidth*Math.random(),y:-20-Math.random()*innerHeight*.4,vx:(Math.random()-.5)*4,vy:2+Math.random()*4,r:Math.random()*6.3,s:6+Math.random()*7,c:cols[i%cols.length],life:240});
+  if(!raf)loop();
+}
+function loop(){
+  cx.clearRect(0,0,cv.width,cv.height);
+  parts=parts.filter(p=>p.life-->0&&p.y<cv.height+30);
+  for(const p of parts){p.x+=p.vx;p.y+=p.vy;p.vy+=.04;p.r+=.1;cx.save();cx.translate(p.x,p.y);cx.rotate(p.r);cx.fillStyle=p.c;cx.fillRect(-p.s/2,-p.s/4,p.s,p.s/2);cx.restore()}
+  raf=parts.length?requestAnimationFrame(loop):(cx.clearRect(0,0,cv.width,cv.height),null);
+}
+
+/* ---- game state ---- */
+function pickDD(){dd=Math.floor(Math.random()*5)+"-"+(Math.floor(Math.random()*3)+2)}
+function makeTeams(n,names){teams=[];for(let i=0;i<n;i++)teams.push({name:(names&&names[i])||"Group "+(i+1),pts:0,c:COLORS[i%COLORS.length]})}
+
+function render(){
+  let h=CATS.map(c=>`<div class="cat">${esc(c.name)}<small lang="ar">${esc(c.ar)}</small></div>`).join("");
+  for(let r=0;r<5;r++)for(let c=0;c<5;c++){
+    const k=c+"-"+r,u=used.has(k);
+    h+=`<button class="tile" data-k="${k}" ${u?"disabled":""} aria-label="${esc(CATS[c].name)} for ${VALUES[r]}">${VALUES[r]}</button>`;
+  }
+  $("board").innerHTML=h;renderScores();store.set();
+}
+function renderScores(bumpI){
+  const max=Math.max(...teams.map(t=>t.pts));
+  $("scores").innerHTML=teams.map((t,i)=>`<div class="team${i===turn?" turn":""}" style="--c:${t.c}">
+    <div class="row1"><input value="${esc(t.name)}" data-i="${i}" aria-label="Group name">${t.pts===max&&max>0?'<span class="crown">★ 1st</span>':""}</div>
+    <div class="pts${t.pts<0?" neg":""}${i===bumpI?" bump":""}">${t.pts}</div>
+    <div class="adj"><button data-adj="${i}" data-v="-100">−100</button><button data-turn="${i}">Turn</button><button data-adj="${i}" data-v="100">+100</button></div>
+  </div>`).join("");
+  store.set();
+}
+function addPts(i,v){teams[i].pts+=v;renderScores(i)}
+
+/* ---- timer ---- */
+function stopTimer(){clearInterval(tick);tick=null}
+function startTimer(sec){
+  stopTimer();let s=sec;const el=$("ring");if(!el)return;
+  const draw=()=>{el.querySelector("span").textContent=s;el.style.setProperty("--p",s/sec);el.classList.toggle("low",s<=5)};draw();
+  tick=setInterval(()=>{s--;draw();if(s>0&&s<=5)sfx.tick();if(s<=0){stopTimer();sfx.time()}},1000);
+}
+const timerHTML=s=>`<div class="ring" id="ring"><span>${s}</span></div><button class="ghost" id="tgo">Start ${s}s timer</button>`;
+
+/* ---- question ---- */
+function openQ(k){
+  openKey=k;const [c,r]=k.split("-").map(Number);
+  const tileEl=document.querySelector(`[data-k="${k}"]`);if(tileEl)tileEl.classList.add("flip");
+  if(k===dd){
+    sfx.dd();confetti(60,["#ffd23f","#fff"]);
+    const cap=Math.max(teams[turn].pts,500);
+    $("box").innerHTML=`<div class="dd">DAILY DOUBLE!</div>
+      <p style="text-align:center;font-size:20px;margin:0"><b style="color:${teams[turn].c}">${esc(teams[turn].name)}</b> bets up to <b>${cap}</b> points, then answers alone.</p>
+      <div class="row" style="justify-content:center"><input class="wager" id="ddw" type="number" min="0" max="${cap}" step="100" placeholder="Wager" style="max-width:220px"><button class="gold" id="ddgo">Show question</button></div>`;
+    show();$("ddw").focus();
+    $("ddgo").onclick=()=>{const w=Math.min(cap,Math.max(0,parseInt($("ddw").value)||0));showQ(c,r,w||VALUES[r],true)};
+    return;
+  }
+  sfx.open();showQ(c,r,VALUES[r],false);
+}
+function showQ(c,r,val,isDD){
+  const it=CATS[c].qs[r];
+  const who=isDD?[turn]:teams.map((_,i)=>i);
+  $("box").innerHTML=`<div class="meta"><span>${esc(CATS[c].name)}</span><span>${isDD?"Daily Double · ":""}${val} pts · <span style="color:${teams[turn].c}">${esc(teams[turn].name)}’s pick</span></span></div>
+    <p class="q">${esc(it.q)}</p>${it.h?`<p class="hint">${esc(it.h)}</p>`:""}
+    <div class="row">${timerHTML(30)}<button class="gold" id="show">Show answer</button></div>
+    <div class="ans" id="ans">${esc(it.a)}</div>
+    <div class="award">${who.map(i=>`<div style="--c:${teams[i].c}"><b>${esc(teams[i].name)}</b><div class="btns"><button class="yes" data-g="${i}" data-v="${val}">✓ +${val}</button><button class="no" data-g="${i}" data-v="${-val}">✗ −${val}</button></div></div>`).join("")}</div>
+    <div class="row"><button class="ghost" id="close">Back to board</button></div>`;
+  show();
+  $("tgo").onclick=()=>startTimer(30);
+  $("show").onclick=reveal;
+  $("close").onclick=closeQ;
+  $("box").querySelectorAll("[data-g]").forEach(b=>b.onclick=()=>{
+    const i=+b.dataset.g,v=+b.dataset.v;addPts(i,v);
+    b.parentNode.querySelectorAll("button").forEach(x=>x.disabled=true);
+    if(v>0){sfx.right();confetti(110,[teams[i].c,"#ffd23f","#fff"]);reveal();turn=i;renderScores(i)}else sfx.wrong();
+  });
+}
+function reveal(){const a=$("ans");if(a&&!a.classList.contains("on")){a.classList.add("on");stopTimer()}}
+function show(){$("ov").classList.add("on")}
+function hide(){$("ov").classList.remove("on");stopTimer()}
+function closeQ(){
+  if(openKey){used.add(openKey);openKey=null}
+  hide();render();
+  if(used.size===25){setTimeout(openFinal,500)}
+}
+
+/* ---- final jeopardy ---- */
+function openFinal(){
+  openKey=null;sfx.dd();
+  $("box").innerHTML=`<div class="meta"><span>FINAL JEOPARDY</span><span>${esc(FINAL.cat)}</span></div>
+    <p style="margin:0;font-size:18px">Each group secretly chooses a wager (from 0 up to its score), then sees the question.</p>
+    <div class="award">${teams.map((t,i)=>`<div style="--c:${t.c}"><b>${esc(t.name)} · ${t.pts}</b><input class="wager" type="number" min="0" step="100" placeholder="Wager" id="fw${i}"></div>`).join("")}</div>
+    <div class="row"><button class="gold" id="fq">Show question</button><button class="ghost" id="fx0">Cancel</button></div>
+    <div id="fbody"></div>`;
+  show();$("fx0").onclick=hide;
+  $("fq").onclick=()=>{
+    $("fq").disabled=true;$("fx0").remove();
+    $("fbody").innerHTML=`<p class="q">${esc(FINAL.q)}</p>
+      <div class="row">${timerHTML(60)}<button class="gold" id="show">Show answer</button></div>
+      <div class="ans" id="ans">${esc(FINAL.a)}</div>
+      <div class="award">${teams.map((t,i)=>`<div style="--c:${t.c}"><b>${esc(t.name)}</b><div class="btns"><button class="yes" data-f="${i}" data-s="1">✓ Right</button><button class="no" data-f="${i}" data-s="-1">✗ Wrong</button></div></div>`).join("")}</div>
+      <div class="row"><button class="gold" id="win">See the winners 🏆</button></div>`;
+    $("tgo").onclick=()=>startTimer(60);
+    $("show").onclick=reveal;
+    $("win").onclick=winners;
+    $("fbody").querySelectorAll("[data-f]").forEach(b=>b.onclick=()=>{
+      const i=+b.dataset.f,s=+b.dataset.s,w=Math.max(0,Math.min(parseInt($("fw"+i).value)||0,Math.max(teams[i].pts,0)));
+      addPts(i,w*s);s>0?sfx.right():sfx.wrong();
+      b.parentNode.querySelectorAll("button").forEach(x=>x.disabled=true);
+    });
+  };
+}
+
+/* ---- winners podium ---- */
+function winners(){
+  openKey=null;stopTimer();
+  const r=teams.map((t,i)=>({...t,i})).sort((a,b)=>b.pts-a.pts);
+  const order=[r[1],r[0],r[2]].filter(Boolean),hts={0:"clamp(150px,26vh,240px)",1:"clamp(140px,20vh,180px)",2:"clamp(110px,15vh,140px)"};
+  $("box").innerHTML=`<div class="start" style="display:grid;gap:14px">
+    <div class="logos lg" style="justify-content:center">${logoHTML()}</div>
+    <h2>🏆 <span>${esc(r[0].name)}</span> wins!</h2>
+    <div class="pod">${order.map(t=>{const p=r.indexOf(t);return `<div style="--c:${t.c};height:${hts[p]}"><span class="place">${p+1}</span><span>${esc(t.name)}</span><span>${t.pts} pts</span></div>`}).join("")}</div>
+    ${r.length>3?`<p class="sub">${r.slice(3).map((t,j)=>`${j+4}. ${esc(t.name)} — ${t.pts}`).join(" · ")}</p>`:""}
+    <div class="row" style="justify-content:center"><button class="ghost" id="back">Back to board</button><button class="gold" id="again">Play again</button></div></div>`;
+  show();sfx.win();confetti(260);setTimeout(()=>confetti(200),900);
+  $("back").onclick=hide;$("again").onclick=startScreen;
+}
+
+/* ---- start screen ---- */
+function startScreen(){
+  openKey=null;stopTimer();
+  const draw=()=>{
+    const old=[...document.querySelectorAll(".names input")].map(x=>x.value);
+    $("box").innerHTML=`<div class="start" style="display:grid;gap:18px">
+      <div class="logos lg" style="justify-content:center">${logoHTML()}</div>
+      <h2>Investment <span>Jeopardy</span></h2>
+      <p class="sub">Grade 9 investing challenge · <span class="ar" lang="ar">تحدي الاستثمار</span></p>
+      <div><p style="margin:0 0 8px;font-weight:800">How many groups?</p>
+        <div class="count">${[2,3,4,5,6,7,8].map(n=>`<button data-n="${n}" class="${n===nStart?"on":""}">${n}</button>`).join("")}</div></div>
+      <div class="names">${Array.from({length:nStart},(_,i)=>`<input style="--c:${COLORS[i]}" value="${esc(old[i]||"Group "+(i+1))}" aria-label="Name of group ${i+1}">`).join("")}</div>
+      <button class="gold big" id="go">Start the game ▶</button></div>`;
+    $("box").querySelectorAll("[data-n]").forEach(b=>b.onclick=()=>{nStart=+b.dataset.n;draw()});
+    $("go").onclick=()=>{
+      const names=[...document.querySelectorAll(".names input")].map(x=>x.value.trim());
+      makeTeams(nStart,names);used=new Set();turn=0;pickDD();hide();render();sfx.right();confetti(120);
+    };
+  };
+  show();draw();
+}
+
+function askReset(){
+  openKey=null;
+  $("box").innerHTML=`<p class="q">Start a new game?</p><p style="margin:0">All scores go back to 0 and the board refills.</p>
+    <div class="row"><button class="no" id="rY">Yes, new game</button><button class="ghost" id="rN">Cancel</button></div>`;
+  show();$("rY").onclick=startScreen;$("rN").onclick=hide;
+}
+
+/* ---- events ---- */
+$("board").onclick=e=>{const t=e.target.closest(".tile");if(t&&!t.disabled)openQ(t.dataset.k)};
+$("scores").addEventListener("input",e=>{const i=e.target.dataset.i;if(i!=null){teams[+i].name=e.target.value||("Group "+(+i+1));store.set()}});
+$("scores").onclick=e=>{
+  const b=e.target.closest("[data-adj]");if(b){addPts(+b.dataset.adj,+b.dataset.v);return}
+  const t=e.target.closest("[data-turn]");if(t){turn=+t.dataset.turn;renderScores()}
+};
+$("finalBtn").onclick=openFinal;
+$("endBtn").onclick=winners;
+$("resetBtn").onclick=askReset;
+$("soundBtn").onclick=e=>{sound=!sound;e.currentTarget.textContent=sound?"🔊 Sound on":"🔇 Sound off";e.currentTarget.setAttribute("aria-pressed",sound)};
+document.addEventListener("keydown",e=>{
+  if(!$("ov").classList.contains("on")||e.target.tagName==="INPUT")return;
+  if(e.key==="Escape"){openKey?closeQ():hide()}
+  else if(e.key===" "&&$("ans")){e.preventDefault();reveal()}
+  else if((e.key==="t"||e.key==="T")&&$("tgo"))$("tgo").click();
+});
+addEventListener("resize",()=>{cv.width=innerWidth;cv.height=innerHeight});
+
+/* ---- boot: resume a game in progress, else start screen ---- */
+const saved=store.get();
+if(saved&&saved.teams&&saved.teams.length){teams=saved.teams;used=new Set(saved.used||[]);dd=saved.dd;turn=saved.turn||0;nStart=teams.length;render()}
+else{makeTeams(4);pickDD();render();startScreen()}
+}
+</script>
+</body>
+</html>
