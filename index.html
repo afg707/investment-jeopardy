@@ -82,6 +82,9 @@ h1 span{color:var(--gold)}
 @keyframes zoom{from{transform:scale(.85);opacity:0}}
 .meta{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;font-weight:800;color:var(--gold);font-size:18px}
 .q{font:400 clamp(24px,3.5vw,44px)/1.18 "Archivo Black",sans-serif;text-wrap:balance;margin:0}
+.opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px}
+.opts span{background:#ffffff14;border-radius:12px;padding:12px 14px;font-size:clamp(17px,2vw,24px);font-weight:700;display:flex;gap:12px;align-items:center}
+.opts b{flex:none;width:36px;height:36px;border-radius:50%;background:var(--gold);color:#1a1400;display:grid;place-items:center;font-family:"Archivo Black",sans-serif}
 .hint{color:var(--mute);font-weight:600;margin:-6px 0 0}
 .ans{font-size:clamp(20px,2.6vw,30px);font-weight:800;background:#ffffff14;border-left:6px solid var(--gold);padding:12px 16px;border-radius:8px;display:none}
 .ans.on{display:block;animation:zoom .25s}
@@ -155,38 +158,38 @@ const LOGOS=[
 /* ====== EDIT HERE: questions ====== */
 const CATS=[
  {name:"The Basics",ar:"الأساسيات",qs:[
-  {q:"When you buy a small piece of ownership in a company, what is that piece called?",a:"A share (stock) — سهم"},
-  {q:"What do we call the money you gain or lose on an investment?",a:"Return — العائد"},
-  {q:"“Don’t put all your eggs in one basket.” Which investing idea is this?",a:"Diversification — spreading your money across different investments to lower risk"},
-  {q:"What is it called when you earn returns on your earlier returns, so your money snowballs over time?",a:"Compounding / compound interest — الفائدة المركبة"},
-  {q:"Rule of 72: at 8% per year, about how many years does it take to double your money?",h:"Hint: divide 72 by the yearly percentage.",a:"About 9 years (72 ÷ 8 = 9)"}]},
+  {q:"Putting money aside now so you can use it later is called…",o:["Spending","Saving","Borrowing"],a:"B) Saving — الادخار"},
+  {q:"True or false: investing means using your money to try to make MORE money.",a:"True"},
+  {q:"If you own a share (سهم) of a company, you own…",o:["A small part of the company","A job at the company","The company’s building"],a:"A) A small part of the company"},
+  {q:"“Don’t put all your eggs in one basket” means…",o:["Spread your money over different investments","Put all your money in one company","Keep your money under your bed"],a:"A) Spread your money out — this is called diversification (التنويع)"},
+  {q:"You invest 100 SAR and it grows by 10% in one year. How much do you have now?",h:"Hint: 10% of 100 is 10.",a:"110 SAR"}]},
  {name:"Saudi Market",ar:"السوق السعودي",qs:[
-  {q:"What is the name of Saudi Arabia’s stock exchange?",a:"Tadawul — the Saudi Exchange (تداول)"},
-  {q:"Which Saudi company had the biggest IPO in world history in December 2019?",a:"Saudi Aramco — أرامكو"},
-  {q:"What is the 4-letter name of the main Saudi stock index?",a:"TASI — Tadawul All Share Index (تاسي)"},
-  {q:"Which government body regulates and protects investors in the Saudi stock market?",a:"The Capital Market Authority — CMA (هيئة السوق المالية)"},
-  {q:"What is the name of Saudi Arabia’s sovereign wealth fund, a key part of Vision 2030?",a:"The Public Investment Fund — PIF (صندوق الاستثمارات العامة)"}]},
+  {q:"What is the name of the Saudi stock market?",o:["Tadawul","Nasdaq","Amazon"],a:"A) Tadawul — تداول"},
+  {q:"Which famous Saudi oil company can you buy shares of on Tadawul?",o:["Aramco","Toyota","Netflix"],a:"A) Saudi Aramco — أرامكو"},
+  {q:"Prices on the Saudi stock market are shown in which currency?",o:["US Dollar","Saudi Riyal","Euro"],a:"B) Saudi Riyal (SAR)"},
+  {q:"Saudi Arabia’s big fund is called PIF: the Public ______ Fund.",o:["Investment","Ice-cream","Internet"],a:"A) Investment — صندوق الاستثمارات العامة"},
+  {q:"Saudi Arabia’s big plan for the future economy is called Vision ____?",a:"2030 — رؤية 2030"}]},
  {name:"Risk & Reward",ar:"المخاطرة والعائد",qs:[
-  {q:"True or false: investments with higher possible returns usually carry higher risk.",a:"True"},
-  {q:"Which is riskier: a bank savings account, or putting ALL your money into one company’s stock?",a:"One company’s stock"},
-  {q:"What is the money you should save for surprises (like a broken phone) BEFORE you start investing?",a:"An emergency fund — صندوق الطوارئ"},
-  {q:"A market where prices keep falling for a long time is named after which animal?",h:"A rising market is named after a different animal: the bull.",a:"A bear — a bear market"},
-  {q:"What do we call prices rising over time, so the same 100 riyals buys less?",a:"Inflation — التضخم"}]},
+  {q:"True or false: an investment can lose money.",a:"True — that is called risk (المخاطرة)"},
+  {q:"Which is SAFER?",o:["A bank savings account","Putting all your money into one brand-new company"],a:"A) A bank savings account"},
+  {q:"Money you keep for surprises, like a broken phone, is called…",o:["An emergency fund","A fun fund","A lucky fund"],a:"A) An emergency fund — صندوق الطوارئ"},
+  {q:"When the prices of almost everything go up over time, it is called…",o:["Inflation","A discount","A dividend"],a:"A) Inflation — التضخم"},
+  {q:"In a “bull market”, are prices mostly going UP or DOWN?",h:"Hint: a bull attacks by pushing its horns upward.",a:"UP (a bear market means prices going down)"}]},
  {name:"Types of Investments",ar:"أنواع الاستثمار",qs:[
-  {q:"Which shiny yellow metal do investors often buy as a “safe” asset in hard times?",a:"Gold — الذهب"},
-  {q:"Buying land, apartments or buildings to earn rent or sell later is investing in what?",a:"Real estate — العقار"},
-  {q:"What is the Sharia-compliant alternative to a bond called?",a:"Sukuk — صكوك"},
-  {q:"What 3-letter name is a fund holding many stocks that you can buy on the exchange like a single stock?",a:"ETF — Exchange-Traded Fund (صندوق المؤشرات المتداولة)"},
-  {q:"What do we call a fund that owns rent-earning properties and trades on Tadawul? (4 letters)",a:"REIT — Real Estate Investment Trust (صناديق الريت)"}]},
+  {q:"Which shiny yellow metal do many people invest in?",o:["Gold","Iron","Plastic"],a:"A) Gold — الذهب"},
+  {q:"Buying an apartment to rent it out is investing in…",o:["Real estate","Gold","Video games"],a:"A) Real estate — العقار"},
+  {q:"Name ONE thing people can invest their money in.",a:"Any of: stocks, gold, real estate, a business, sukuk, funds"},
+  {q:"True or false: starting a small business, like a coffee stand, is a kind of investment.",a:"True — you put money in hoping to earn a profit"},
+  {q:"What is the Sharia-compliant (halal) investment that is like a bond?",o:["Sukuk","Tadawul","Riyal"],a:"A) Sukuk — صكوك"}]},
  {name:"Money Talk",ar:"لغة المال",qs:[
-  {q:"What is the part of a company’s profit that it pays out to its shareholders?",a:"A dividend — توزيعات الأرباح"},
-  {q:"Name ONE kind of business a halal (Sharia-compliant) investor would avoid.",a:"Any of: interest-based lending (riba), alcohol, gambling, pork"},
-  {q:"What 3-letter term is used when a company sells its shares to the public for the first time?",a:"IPO — Initial Public Offering (الطرح العام الأولي)"},
-  {q:"A company has 1,000 shares, each worth 50 SAR. What is the company’s total market value?",h:"This total is called the market cap.",a:"50,000 SAR (1,000 × 50) — the market capitalization"},
-  {q:"What is the strategy called where you invest the same amount every month, no matter the price?",a:"Dollar-cost averaging — regular monthly investing (الاستثمار الدوري)"}]}
+  {q:"The money a business keeps after paying all its costs is called…",o:["Profit","Loss","Debt"],a:"A) Profit — الربح"},
+  {q:"What is the opposite of profit?",a:"Loss — الخسارة"},
+  {q:"When a company shares part of its profit with its shareholders, it is called a…",o:["Dividend","Discount","Debt"],a:"A) Dividend — توزيعات الأرباح"},
+  {q:"A halal (Sharia-compliant) investor avoids companies that…",o:["Sell alcohol or run gambling","Sell food","Make cars"],a:"A) Sell alcohol or run gambling"},
+  {q:"You buy 10 shares and each share costs 5 SAR. How much did you pay?",a:"50 SAR (10 × 5)"}]}
 ];
 const VALUES=[100,200,300,400,500];
-const FINAL={cat:"Compounding",q:"You invest 1,000 SAR at 10% per year, and you keep the returns invested. How much do you have after 2 years?",a:"1,210 SAR (1,000 → 1,100 → 1,210)"};
+const FINAL={cat:"Growing money",q:"You invest 1,000 SAR. It grows 10% in year 1, then 10% again in year 2. How much do you have after 2 years?",h:"Hint: first find year 1, then add 10% of THAT number.",a:"1,210 SAR (1,000 → 1,100 → 1,210). Growing on top of growth is called compounding."};
 const COLORS=["#ffd23f","#4cc9f0","#ff7aa2","#22c27a","#b28dff","#ff9f43","#7bdff2","#f4f1de"];
 const TICK=[["ARAMCO",1.2],["TASI",.8],["SABIC",-.6],["STC",.4],["ALRAJHI",1.5],["MAADEN",-1.1],["SNB",.3],["ACWA",2.1],["GOLD",.5],["SUKUK",.1]];
 
@@ -288,7 +291,7 @@ function showQ(c,r,val,isDD){
   const it=CATS[c].qs[r];
   const who=isDD?[turn]:teams.map((_,i)=>i);
   $("box").innerHTML=`<div class="meta"><span>${esc(CATS[c].name)}</span><span>${isDD?"Daily Double · ":""}${val} pts · <span style="color:${teams[turn].c}">${esc(teams[turn].name)}’s pick</span></span></div>
-    <p class="q">${esc(it.q)}</p>${it.h?`<p class="hint">${esc(it.h)}</p>`:""}
+    <p class="q">${esc(it.q)}</p>${it.o?`<div class="opts">${it.o.map((x,j)=>`<span><b>${"ABC"[j]}</b>${esc(x)}</span>`).join("")}</div>`:""}${it.h?`<p class="hint">${esc(it.h)}</p>`:""}
     <div class="row">${timerHTML(30)}<button class="gold" id="show">Show answer</button></div>
     <div class="ans" id="ans">${esc(it.a)}</div>
     <div class="award">${who.map(i=>`<div style="--c:${teams[i].c}"><b>${esc(teams[i].name)}</b><div class="btns"><button class="yes" data-g="${i}" data-v="${val}">✓ +${val}</button><button class="no" data-g="${i}" data-v="${-val}">✗ −${val}</button></div></div>`).join("")}</div>
@@ -323,7 +326,7 @@ function openFinal(){
   show();$("fx0").onclick=hide;
   $("fq").onclick=()=>{
     $("fq").disabled=true;$("fx0").remove();
-    $("fbody").innerHTML=`<p class="q">${esc(FINAL.q)}</p>
+    $("fbody").innerHTML=`<p class="q">${esc(FINAL.q)}</p>${FINAL.h?`<p class="hint">${esc(FINAL.h)}</p>`:""}
       <div class="row">${timerHTML(60)}<button class="gold" id="show">Show answer</button></div>
       <div class="ans" id="ans">${esc(FINAL.a)}</div>
       <div class="award">${teams.map((t,i)=>`<div style="--c:${t.c}"><b>${esc(t.name)}</b><div class="btns"><button class="yes" data-f="${i}" data-s="1">✓ Right</button><button class="no" data-f="${i}" data-s="-1">✗ Wrong</button></div></div>`).join("")}</div>
